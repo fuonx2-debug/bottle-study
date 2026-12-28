@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bottle Study · 威士忌與紅酒入門</title>
+<meta name="theme-color" content="#182520"><meta name="description" content="從原料、產地與工藝開始，對照 25 款威士忌和 10 款紅酒，讀懂酒標與風味。">
+<link rel="preload" href="assets/display.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="assets/glass.png" as="image">
+<link rel="stylesheet" href="study.css">
+<link rel="stylesheet" href="atlas.css">
+</head><body>
+<div id="paper"></div>
+<header>
+<nav><button id="whisky" aria-pressed="true">威士忌</button><button id="wine">紅酒</button><button id="outline">課程目錄</button></nav>
+<button id="brand" aria-label="Bottle Study"><svg viewBox="0 0 50 44" fill="currentColor" aria-hidden="true"><path d="M22 2h6v4h-6zM4 6l15 5v4c0 4-5 5-5 10v11L4 33zM46 6l-15 5v4c0 4 5 5 5 10v11l10-3zM22 8h6v8c0 5 5 5 5 10v12l-8 3-8-3V26c0-5 5-5 5-10z"/></svg><span>BOTTLE<br>STUDY</span></button>
+<div class="tools"><button id="lang">EN</button><button id="compare"><i></i><span>酒標對比</span></button></div>
+</header>
+<main>
+<div id="journey">
+<div id="float"><div id="model"><img src="assets/glass.png" id="still" alt=""><canvas id="bottle" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"></canvas></div></div>
+<section id="hero">
+<div class="lead"><h1 id="title"></h1><p id="deck"></p><button id="start" class="link"></button></div>
+<div id="facts"></div>
+<button id="drag"><svg viewBox="0 0 40 22" aria-hidden="true"><path d="M15 5C-3 6-4 17 20 17S43 6 25 5M29 1l-5 4 5 4" stroke="currentColor" stroke-width="1.5" fill="none"/></svg><span></span></button>
+<div id="word" aria-hidden="true">WHISKY</div></section>
+<section id="plan"><div class="list"><span class="kicker" id="track"></span><h2 id="planTitle"></h2><div id="chapters"></div><div class="planfooter"><div id="progress"></div><button class="textbutton" id="planAtlas"></button></div></div></section>
+</div>
+<section id="atlas">
+<div class="atlasinner">
+<div class="atlasheader"><div><h2 id="atitle"></h2><span id="counts"></span></div><div id="atlasnav"></div></div>
+<div id="workbench"></div><p id="editionNote"></p>
+</div></section>
+<section id="lab">
+<button id="backWorld" class="textbutton">世界酒款</button>
+<div class="labhead"><h2 id="labTitle"></h2><div id="presets"></div><button id="detail"></button></div>
+<div id="pair"></div>
+<div id="comment" aria-live="polite"></div>
+<div class="labfoot"><button id="backlesson" class="link"></button><button id="refs"></button></div>
+</section></main>
+<dialog id="lesson" aria-labelledby="question">
+<div class="lessonbar"><button class="exit" id="leave"></button><button id="toggle"></button></div>
+<div id="page"><aside id="art"></aside><article id="story"></article></div>
+</dialog>
+<dialog id="spec" aria-labelledby="specinfo"><button class="close" id="closespec">×</button><button id="specpic"></button><article id="specinfo"></article></dialog>
+<dialog id="viewer"><div class="viewerbar"><span id="viewname"></span><button class="close" id="closePhoto">×</button></div><div id="viewarea"></div><div class="viewerbar"><button id="reverse"></button><button id="magnify"></button></div></dialog>
+<dialog id="resources"><button class="close" id="closeRefs">×</button><div id="sources"></div></dialog>
+<script type="module" src="study.js"></script></body></html>
