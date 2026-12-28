@@ -1,6 +1,6 @@
 import {cellar} from './cellar.js';
 import {photos,sources} from './labels.js';
-import {globe} from './globe.js';
+import {globe} from './globe.js?v=8';
 import {answers} from './answers.js';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -65,7 +65,7 @@ function tray(){
 function fromUrl(){
  region=R[param('region')]?.id||'';nation=region?R[region].country_code:C[param('country')]?.code||'';
  site=P[param('place')]?.origin_id===region&&P[param('place')]?.site?param('place'):'';
- group=[];mq=mf='';cam=null
+ group=[];mq=region?'':(param('q')||'').slice(0,80);mf=F[param('family')]?.code||'';cam=null
 }
 function go(v,props={}){
  history.pushState({},'',url(v,props));fromUrl();render()
@@ -117,7 +117,7 @@ function action(e){
 function credits(){
  const d=$('#credits');
  d.innerHTML=closeBtn('credits')+`<h2>${T('資料與地圖','Sources and map')}</h2>
- <p>${T('地圖標記代表酒款相關地區，可能是產區、熟成地、品牌發源地或其中一個工序所在地。酒廠與酒莊的座標另附來源。','Map points represent approximate regions, which may mark maturation, a historic origin or a production step. Producer coordinates have separate sources.')}</p>
+ <p>${T('標籤以酒庫收錄的酒類和酒款為例。點選產地可查看詳情，部分產地另附當地特色介紹。地圖標記代表酒款相關地區，可能是產區、熟成地、品牌發源地或其中一個工序所在地。酒廠與酒莊的座標另附來源。','Labels show examples from this library. Select an origin for bottle details and regional notes where available. Map points represent approximate regions, which may mark maturation, a historic origin or a production step. Producer coordinates have separate sources.')}</p>
  <p>${T('酒名譯法與風味摘要供學習使用。實物圖用於辨認系列，市場版本、年份及包裝可能有別。每款酒的詳情列有資料與圖片來源，圖像及商標屬原權利人。','Names and tasting notes are study aids. Photos identify ranges. Vintages and markets may differ. Open a bottle for source links. Images and marks belong to their owners.')}</p>
  <p>${link('https://www.naturalearthdata.com/','Natural Earth')} · ${link('https://github.com/vasturiano/three-globe/blob/master/example/img/earth-topology.png','Three Globe')} · ${link('https://www.openstreetmap.org/copyright','© OpenStreetMap contributors')}</p>`;d.showModal()
 }
@@ -125,9 +125,77 @@ function credits(){
 
 const placeName=s=>en?s.name:s.zh;
 const short=o=>L(o).split(en?',':' · ').at(en?0:-1).split(en?' (':'（')[0];
+const steps={136:[['皮卡第','Picardy'],['干邑','Cognac']],139:[['鹿兒島','Kagoshima'],['大阪','Osaka']],166:[['余市','Yoichi'],['宮城峽','Miyagikyo']]};
+// Describe examples in the current catalogue and active filters.
+const scotch='https://www.scotch-whisky.org.uk/discover-scotch/enjoying-scotch/scotch-whisky-regions/';
+const leftBank='https://www.bordeaux.com/en/grape-varieties/cabernet-sauvignon/';
+const burgundy='https://www.bourgogne-wines.com/wine-and-terroir/our-grape-varietals-our-colors/pinot-noir-and-chardonnay-the-bourgogne-region-s-two-noble-grape-varietals%2C2475%2C9265.html';
+const placeNotes={
+ 0:['斯佩塞酒廠密集，許多單一麥芽帶蘋果、梨或蜂蜜香。試着對照格蘭菲迪和麥卡倫的果香。','Speyside has a dense cluster of distilleries. Look for apple, pear or honey in the malts from Glenfiddich and The Macallan.',scotch],
+ 1:['艾雷島以泥煤煙燻威士忌聞名，島上也有金酒。可以對照阿貝的泥煤麥芽與植物學家的草本原料。','Islay is famous for peaty whisky and also produces gin. Compare Ardbeg’s peated malt with the botanicals in The Botanist.',scotch],
+ 7:['肯塔基州以波本威士忌聞名。釀製波本的穀物配方中，玉米最少佔 51%。','Kentucky is known for bourbon. Corn makes up at least 51% of a bourbon mash bill.','https://kybourbon.com/industry/faq/'],
+ 19:['墨爾本的 Starward 把澳洲葡萄酒產區的酒桶用於熟成威士忌。Nova 全程在澳洲紅酒桶中熟成。','Melbourne’s Starward ages whisky in Australian wine barrels. Its Nova single malt spends its entire maturation in red wine barrels.','https://starward.com.au/products/nova'],
+ 124:['希爾斯維爾位於雅拉谷。這裏有 Four Pillars 金酒廠，周邊葡萄園則以黑皮諾紅酒聞名。','Healesville is home to Four Pillars Gin. In the surrounding Yarra Valley vineyards, Pinot Noir is a signature red grape.','https://wineyarravalley.com.au/yarra-valley-wine-region/','https://fourpillarsgin.com/pages/visit-us'],
+ 20:['波雅克位於波爾多左岸，赤霞珠是當地混釀的主角。拉菲與木桐的正牌酒都可以用來認識這個風格。','Cabernet Sauvignon leads many blends in Pauillac on Bordeaux’s Left Bank. Explore the style through Lafite and Mouton.',leftBank],
+ 190:['瑪歌是波爾多左岸的產區，赤霞珠在當地很重要。比較瑪歌酒莊的正副牌，看看梅洛的比例如何變化。','Cabernet Sauvignon is central to Margaux on the Left Bank. Compare Château Margaux with Pavillon Rouge to see how the Merlot share changes.',leftBank],
+ 21:['納帕谷的代表紅葡萄是赤霞珠。以作品一號為例，酒莊會把它與梅洛、品麗珠等品種混釀。','Cabernet Sauvignon is a signature grape of Napa Valley. Opus One blends it with varieties such as Merlot and Cabernet Franc.','https://wine.napavintners.com/wine/cabernet-sauvignon'],
+ 22:['黑皮諾是布爾岡地的代表紅葡萄。酒標常以產區或村莊命名，讀酒標時可先找地名。','Pinot Noir is a hallmark of red Burgundy. Look for a regional or village name on the label.',burgundy],
+ 191:['熱夫雷香貝丹是布爾岡地的村莊產區。這裏的紅酒以黑皮諾釀造。','Gevrey-Chambertin is a village appellation in Burgundy. Its reds are made from Pinot Noir.',burgundy],
+ 25:['南澳的紅酒風格隨產區而變。可從奔富的西拉和赤霞珠開始，再比較兩者混釀的 Bin 389。','Explore South Australia through Penfolds Shiraz and Cabernet Sauvignon, then compare them with the blend in Bin 389.','https://www.wineaustralia.com/market-insights/regions-and-varieties/south-australia-wines/coonawarra'],
+ 27:['里奧哈種植最廣的葡萄是丹魄。當地酒莊也會用歌海娜和格拉西亞諾來混釀。','Tempranillo is the most widely planted grape in Rioja. Local blends can also include Garnacha and Graciano.','https://riojawine.com/en-us/the-designation/grape-varieties/'],
+ 28:['馬爾貝克是門多薩的代表紅葡萄之一。酒庫選了卡帝娜的兩款馬爾貝克來比較。','Malbec is one of Mendoza’s signature grapes. Compare the two Catena bottlings in this library.','https://winesofargentina.org/es/argentina/regiones/cuyo/mendoza/'],
+ 89:['赫雷斯以雪莉酒聞名。菲諾用帕洛米諾葡萄釀造，在一層稱為 flor 的酵母膜下熟成。','Jerez is the home of sherry. Fino is made from Palomino and aged beneath a layer of yeast called flor.','https://cdn.sherry.wine/sherry-wine/dry-sherry-wines/fino'],
+ 90:['杜羅河谷以波特酒聞名。釀酒師在發酵期間加入葡萄蒸餾酒，讓酒保留部分天然糖分。','The Douro Valley is known for Port. Winemakers add grape spirit during fermentation to retain some natural sweetness.','https://ivdp.pt/en/wines/port-wines/introduction'],
+ 112:['干邑是葡萄酒蒸餾而成的白蘭地，採用兩次蒸餾。可從 VS、VSOP 和 XO 認識不同熟成級別。','Cognac is a brandy made by distilling wine twice. Explore its ageing categories through VS, VSOP and XO.','https://www.cognac.fr/en/discover/expertise/production/']
+};
+function featureText(o){
+ const p=placeNotes[o.num];
+ if(!p)return '';
+ return `<p class="storyNote">${esc(p[+en])} <span>${p.slice(2).map((ref,i)=>link(ref,i?T('酒廠資料','Distillery'):T('資料來源','Source'))).join(' · ')}</span></p>`
+}
+const familyLabel={
+ WHISKY:['威士忌','Whisky','#a04d0d'],RED:['紅酒','Red wine','#922544'],BRANDY:['白蘭地','Brandy','#96502c'],
+ GIN:['金酒','Gin','#006b65'],RUM:['朗姆酒','Rum','#754523'],VODKA:['伏特加','Vodka','#315a91'],
+ AGAVE:['龍舌蘭','Agave','#49652e'],LIQUEUR:['利口酒','Liqueur','#774876'],AQUAVIT:['北歐香料酒','Aquavit','#285d76'],
+ ANISE:['茴香酒','Anise','#3e704d'],ABSINTHE:['苦艾酒','Absinthe','#416833'],FORTIFIED:['加強酒','Fortified','#763044'],
+ AROMATIC:['加香葡萄酒','Aromatised wine','#8b495b'],BITTER:['苦味酒','Bitters','#953720'],DASH:['調酒苦精','Bitters','#63364c']
+};
+const styles={
+ 0:['單一麥芽','Single malt'],6:['泥煤單一麥芽','Peated malt'],7:['波本','Bourbon'],8:['黑麥','Rye'],9:['田納西','Tennessee'],
+ 19:['Starward','Starward'],20:['赤霞珠混釀','Cabernet blend'],21:['赤霞珠混釀','Cabernet blend'],22:['黑皮諾','Pinot Noir'],
+ 23:['黑皮諾','Pinot Noir'],24:['西拉混釀','Syrah blend'],25:['西拉、赤霞珠','Shiraz & Cabernet'],26:['桑嬌維塞','Sangiovese'],
+ 27:['丹魄','Tempranillo'],28:['馬爾貝克','Malbec'],29:['赤霞珠','Cabernet'],37:['黑麥','Rye'],
+ 89:['雪莉酒','Sherry'],90:['波特酒','Port'],91:['馬德拉酒','Madeira'],100:['皮諾塔吉','Pinotage'],101:['阿瑪羅尼','Amarone'],
+ 102:['赤霞珠','Cabernet'],103:['赤霞珠混釀','Cabernet blend'],104:['赤霞珠','Cabernet'],105:['赤霞珠混釀','Cabernet blend'],
+ 109:['酸黑','Xinomavro'],110:['聖喬治','Agiorgitiko'],111:['拉拉內格拉','Rară Neagră'],
+ 114:['蘋果','Calvados'],124:['Four Pillars','Four Pillars'],190:['赤霞珠混釀','Cabernet blend'],191:['黑皮諾','Pinot Noir']
+};
+function markerInfo(o,ps){
+ const codes=unique(ps.map(p=>p.family_code));
+ const kinds=codes.map(k=>{
+  let [z,e,color]=familyLabel[k];const n=o.num;
+  if(k==='BRANDY'&&[115,116].includes(n)){z='格拉帕';e='Grappa'}
+  if(k==='BRANDY'&&n===118){z='皮斯可';e='Pisco'}
+  if(k==='RUM'&&n===130){z='卡莎薩';e='Cachaça'}
+  if(k==='AGAVE'&&n===134){z='梅斯卡爾';e='Mezcal'}
+  return {code:k,type:T(z,e),color}
+ });
+ const brands=unique(ps.map(p=>p.brand));
+ let note=styles[o.num]?.[+en]||'';
+ if(!note&&kinds.length===1&&ps.every(p=>p.style_zh==='單一麥芽'))note=T('單一麥芽','Single malt');
+ if(!note&&kinds.length===1&&brands.length===1&&brands[0].length<=16)note=brands[0];
+ if(o.num===25){
+  const source=ps.map(p=>p.ingredients_zh).join(' ');
+  note=[source.includes('西拉')&&T('西拉','Shiraz'),source.includes('赤霞珠')&&T('赤霞珠','Cabernet')].filter(Boolean).join(' / ')
+ }
+ if(o.num===107&&codes.includes('RED'))note=T('赤霞珠、神索、佳麗釀','Cabernet, Cinsault & Carignan');
+ return {kinds,note,brands,color:kinds[0].color,category:kinds.map(k=>k.type).join(' / ')}
+}
+const mapKey=m=>m.kinds.map(k=>`<span class="wineKey" style="--swatch:${k.color}">${esc(k.type)}</span>`).join('');
+const synopsis=m=>unique([m.note,...m.brands].filter(Boolean)).join(' · ');
 const empty=v=>`<p class="empty">${T('沒有符合條件的酒款。','No bottles match.')} <button class="under" data-reset="${v}">${T('清除篩選','Reset filters')}</button></p>`;
 function atlas(){
- const hint=T('拖動旋轉，點選地圖標記探索產地','Drag to rotate. Select a pin to explore.');
+ const hint=T('點選地標看代表酒款','Select a pin for bottles');
  $('#view').innerHTML=`<div class="mapLayout"><div class="mapStage">
  <canvas class="mapBase" aria-hidden="true"></canvas><canvas class="pins" tabindex="0" aria-label="${hint}"></canvas>
  <div class="controls"><div><button class="round">${icon('globe',18)}${T('立體','Globe')}</button><button class="flat">${T('平面','Flat')}</button></div><span class="coords"></span></div>
@@ -135,7 +203,11 @@ function atlas(){
  <div class="mapCaption"><span>${hint}</span><button data-credit="map">${T('地圖來源','Credits')}</button></div></div>
  <section class="directory"><div id="maphead"></div><div id="locs"></div></section></div>`;
  map=globe($('.mapStage'),{en,choose:clickPin,initial:cam});
- directory();if(!cam&&(region||nation))moveTo(true)
+ directory();if(!cam&&(region||nation||mq||mf))moveTo(true)
+}
+function syncFilterURL(){
+ const next=url('map',{country:nation,q:mq,family:mf});
+ if(next!==location.href)history.replaceState({},'',next)
 }
 function directory(){
  const o=R[region],c=C[nation],s=P[site]?.site;
@@ -144,8 +216,8 @@ function directory(){
  ${input('areaSearch',mq,T('搜尋產地、酒廠或酒名','Search regions, makers or bottles'))}
  <div class="filters">${select('mapFamily',db.families,mf,T('所有酒類','All types'))}${select('mapCountry',db.countries,nation,T('所有國家及地區','All countries & regions'))}</div>`;
  if(!o){
-  $('#areaSearch').oninput=e=>{mq=e.target.value;group=[];locations();if(current.length&&current.length<8)moveTo();else if(!mq&&!nation)map.home()};
-  $('#mapFamily').onchange=e=>{mf=e.target.value;group=[];locations();moveTo()};
+  $('#areaSearch').oninput=e=>{mq=e.target.value.slice(0,80);group=[];syncFilterURL();locations();if(current.length&&current.length<8)moveTo();else if(!mq&&!nation)map.home()};
+  $('#mapFamily').onchange=e=>{mf=e.target.value;group=[];syncFilterURL();locations();moveTo()};
   $('#mapCountry').onchange=e=>focusMap({nation:e.target.value});
  }
  locations()
@@ -157,23 +229,26 @@ function coords(s){
 function locations(){
  const o=R[region],s=P[site]?.site,body=$('#locs');
  body.scrollTop=0;
- const locs=items.filter(p=>(!nation||p.country_code===nation)&&(!mf||mf===p.family_code)&&match(p.words,mq)&&(!group.length||group.includes(p.origin_id)));
+ const locs=items.filter(p=>(!nation||p.country_code===nation)&&(!mf||mf===p.family_code)&&match(R[p.origin_id].num===124?p.words+' 雅拉谷 yarra valley':p.words,mq)&&(!group.length||group.includes(p.origin_id)));
  current=unique(locs.map(p=>R[p.origin_id])).sort((a,b)=>b.rank-a.rank);
- const toPin=o=>({id:o.id,rank:o.rank,title:short(o),lon:o.lon,lat:o.lat});
+ const toPin=o=>{
+  const ps=locs.filter(p=>p.origin_id===o.id);
+  return {id:o.id,rank:o.rank,title:steps[o.num]?.[0][+en]||short(o),lon:o.lon,lat:o.lat,...markerInfo(o,ps.length?ps:o.bottles)}
+ };
  if(!o){
-  map.set(current.flatMap(r=>{const a=toPin(r);return r.extra?[a,{...a,lat:r.extra[0],lon:r.extra[1]}]:[a]}),current.length===1?current[0].id:'');
+  map.set(current.flatMap(r=>{const a=toPin(r);return r.extra?[a,{...a,title:steps[r.num][1][+en],lat:r.extra[0],lon:r.extra[1]}]:[a]}),current.length===1?current[0].id:'');
   const filtered=!!(mq||mf||nation||group.length);
   body.innerHTML=`<div class="sectionLine"><span role="status">${T(current.length+' 個產地',current.length+' origins')} · ${count(locs.length)}</span>${filtered?`<button data-reset="map" class="under">${T('重設','Reset')}</button>`:`<span>${T(db.countries.length+' 個國家及地區',db.countries.length+' countries & regions')}</span>`}</div>`+(current.length?list(current,r=>{
    const a=locs.filter(p=>p.origin_id===r.id),p=a[0];
-   const label=unique(a.map(p=>p.brand)).slice(0,2).join(' · ');
-   return `<button class="region" data-region="${r.id}"><span class="miniShot">${picture(p)||icon('pin')}</span><span><small>${L(p,'country')}</small><b>${esc(L(r))}</b><em>${esc(label)}</em></span><span>${count(a.length)}</span></button>`
+   const m=markerInfo(r,a),nearby=r.num===124?`<em class="nearby">${T('周邊 · 雅拉谷黑皮諾紅酒','Nearby · Yarra Valley Pinot Noir')}</em>`:'';
+   return `<button class="region" data-region="${r.id}"><span class="miniShot">${picture(p)||icon('pin')}</span><span><small>${L(p,'country')}${mapKey(m)}</small><b>${esc(L(r))}</b><em>${esc(synopsis(m))}</em>${nearby}</span><span>${count(a.length)}</span></button>`
   }):empty('map'));
   return
  }
  const all=o.bottles.filter(p=>!s||p.site===s),bottles=all.some(p=>mf===p.family_code)?all.filter(p=>mf===p.family_code):all;
- const sites=unique(o.bottles.map(p=>p.site).filter(Boolean));
- const pins=sites.map((a,i)=>({id:a.ids[0],lat:a.lat,lon:a.lon,title:placeName(a),rank:4000-i,place:true}));
- const others=db.origins.filter(r=>r.country_code===o.country_code&&r!==o).map(toPin);
+ const sites=unique(o.bottles.filter(p=>!mf||mf===p.family_code||s).map(p=>p.site).filter(Boolean));
+ const pins=!s&&sites.length>1?[]:sites.map((a,i)=>({id:a.ids[0],lat:a.lat,lon:a.lon,title:s?placeName(a):short(o),rank:4000-i,place:true,...markerInfo(o,o.bottles.filter(p=>p.site===a))}));
+ const others=db.origins.filter(r=>r.country_code===o.country_code&&r!==o&&(!mf||r.bottles.some(p=>p.family_code===mf))).map(toPin);
  map.set([...pins.length?pins:[toPin(o)],...others],s?s.ids[0]:pins[0]?.id||o.id);
  const related=db.comparisons.find(q=>bottles.some(p=>p.id===q.left_id)&&bottles.some(p=>p.id===q.right_id))||db.comparisons.find(q=>bottles.some(p=>p.id===q.left_id||p.id===q.right_id));
  let h='';
@@ -182,8 +257,10 @@ function locations(){
  else h=`<p class="areaNote">${unique(bottles.map(p=>L(p,'scope'))).join(' · ')} · ${T('地圖顯示區域示意位置，請查閱各酒款的產地說明。','Approximate location. Open each bottle for its connection to this place.')}</p>`;
  if(sites.length)h+=`<button id="terrain" class="under">${T('探索區域地形','Explore regional terrain')}</button>`;
  if(related)h+=`<button class="challenge" data-guide="${related.id}"><span>${T('試試對照','Guided comparison')}</span>${esc(L(related,'prompt'))}</button>`;
- body.innerHTML=h+`<div class="sectionLine"><b>${T('相關酒款','Bottles')}</b><span>${count(bottles.length)}</span></div>`+list(bottles,p=>record(p))+(mf?`<button id="allTypes" class="under">${T('顯示此地全部酒類','Show all types here')}</button>`:'');
- if($('#allTypes'))$('#allTypes').onclick=()=>{mf='';locations()};
+ const highlights=markerInfo(o,bottles);
+ const intro=`<div class="regionSummary"><div>${mapKey(highlights)}</div><span>${esc(synopsis(highlights))}</span></div>`;
+ body.innerHTML=intro+(!s?featureText(o):'')+h+`<div class="sectionLine"><b>${T('相關酒款','Bottles')}</b><span>${count(bottles.length)}</span></div>`+list(bottles,p=>record(p))+(mf?`<button id="allTypes" class="under">${T('顯示此地全部酒類','Show all types here')}</button>`:'');
+ if($('#allTypes'))$('#allTypes').onclick=()=>{mf='';history.replaceState({},'',url('map',{region,country:nation,place:site}));locations()};
  if($('#terrain'))$('#terrain').onclick=()=>localTerrain(s||sites[0],sites);
 }
 function moveTo(instant=false){
@@ -193,13 +270,13 @@ function moveTo(instant=false){
  const lat=a.map(x=>x.lat),lon=a.map(x=>x.lon);
  const center=x=>(Math.min(...x)+Math.max(...x))/2,span=x=>Math.max(...x)-Math.min(...x);
  if(span(lon)>176){map.home();return}
- const z=a.length===1?s?16:10:Math.max(1,Math.min(16,78/Math.max(span(lon)*Math.cos(center(lat)*Math.PI/180),span(lat)*1.25)));
- map.fly(center(lon),center(lat),Math.min(36,z*(map.view().flat?2.3:1)),instant)
+ const z=a.length===1?s?25:([19,124].includes(a[0].num)?32:14):Math.max(1,Math.min(34,78/Math.max(span(lon)*Math.cos(center(lat)*Math.PI/180),span(lat)*1.25)));
+ map.fly(center(lon),center(lat),Math.min(map.view().flat?115:36,z*(map.view().flat?2.5:1)),instant)
 }
 function focusMap(x){
  site=x.place||'';region=P[site]?.origin_id||x.region||'';nation=R[region]?.country_code||x.nation||'';
  group=x.group||[];mq='';if(x.reset)mf='';
- const next=url('map',{region,country:nation,place:site});if(location.href!==next)history.pushState({},'',next);
+ const next=url('map',{region,country:nation,place:site,family:mf});if(location.href!==next)history.pushState({},'',next);
  directory();moveTo();scrollTo(0,0)
 }
 function clickPin(a){

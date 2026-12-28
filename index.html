@@ -6,7 +6,7 @@
 
 <link rel="stylesheet" href="study.css">
 <link rel="stylesheet" href="atlas.css">
-<link rel="stylesheet" href="world.css">
+<link rel="stylesheet" href="world.css?v=8">
 <script>if(/^(map|library|pairs|mixes)$/.test(new URLSearchParams(location.search).get('view')))document.documentElement.className='explore'</script></head><body>
 <div id="paper"></div>
 <header>
@@ -47,7 +47,7 @@
 if(document.documentElement.classList.contains('explore')){
  const mark=document.getElementById('brand').innerHTML;
  document.body.className='world';document.body.innerHTML='<div class="loading">BOTTLE STUDY</div>';
- import('./world.js').then(m=>m.boot(mark)).catch(e=>{
+ import('./world.js?v=8').then(m=>m.boot(mark)).catch(e=>{
   console.error(e);document.body.innerHTML='<div class="loading"><p>酒庫載入失敗</p><a href="">重新載入</a> · <a href="./">返回課程</a></div>';
  });
 }else import('./study.js');

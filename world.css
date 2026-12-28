@@ -308,3 +308,21 @@ body.world{--ivory:#f6f1e6;--paper:#f6f1e6;--leaf:#122d25;--pine:#21483d;--sub:#
  .picControls{gap:.65rem}.picControls button{font-size:.92rem}
 }
 
+
+/* Geography and bottle families */
+.wineKey{font-weight:650;display:inline-flex;align-items:center;gap:.35rem;color:var(--swatch);white-space:nowrap}
+.wineKey:before{content:"";display:inline-block;width:.55em;height:.55em;background:currentColor;border-radius:50%}
+.region small{display:flex;align-items:center;flex-wrap:wrap;gap:.2rem .75rem}
+.regionSummary{padding:.6rem 0 .9rem;border-bottom:1px solid var(--rule)}
+.regionSummary>div{display:flex;align-items:center;flex-wrap:wrap;gap:.1rem .85rem}
+.regionSummary>span{display:block;font-size:.93rem;margin-top:.28rem;line-height:1.55;color:var(--sub)}
+.mapStage.closeup .mapCaption,.mapStage.closeup .coords{color:#fff8df;text-shadow:none}
+.mapStage.closeup .coords,.mapStage.closeup .mapCaption button{padding:4px 8px;background:#102a23dc}
+.mapStage.closeup .mapCaption>span{visibility:hidden}
+.mapStage .mapCaption button{min-height:30px}
+@media(max-width:735px){.mapStage{height:clamp(325px,48svh,510px)}.region small{gap:.1rem .55rem}.mapCaption{bottom:9px}.magnify{bottom:49px}}
+
+.storyNote{font-size:.97rem;line-height:1.65;margin:.8rem 0 .9rem;color:var(--leaf)}
+.storyNote span{display:inline-block;font-size:.825rem;color:var(--sub)}
+.storyNote a{text-underline-offset:3px}
+.region em.nearby{color:#822443;font-size:.84rem;white-space:normal;margin-top:.15rem}
