@@ -111,7 +111,10 @@ function update(){
  document.body.classList.toggle('wine',!!active);
  put('lang',T('EN','繁中'));put('whisky',T('威士忌','Whisky'));put('wine',T('紅酒','Red wine'));
  $('whisky').setAttribute('aria-pressed',!active);$('wine').setAttribute('aria-pressed',!!active);
- put('outline',portrait.matches?T('目錄','Guide'):T('課程目錄','Lessons'));$('compare').lastElementChild.textContent=T('產地對比','Compare');
+ put('outline',portrait.matches?T('目錄','Guide'):T('課程目錄','Lessons'));$('compare').lastElementChild.textContent=T('世界酒庫','Library');
+ $('toMap').lastElementChild.textContent=T('立體地圖','Globe');put('compareOld',T('產地對比','Compare'));
+ put('enterAtlas',T('探索世界產地','Explore the globe'));
+ $('moreStudy').replaceChildren(...[['map','立體產地地圖','World map'],['library','全部酒款','All bottles'],['pairs','酒款對照題','Guided pairs'],['mixes','雞尾酒與基酒','Cocktails']].map(([v,z,e])=>{const a=document.createElement('a');a.href='?view='+v;a.textContent=T(z,e);return a}));
  $('drag').lastElementChild.textContent=T('拖動旋轉','Drag to rotate');
  canvas.setAttribute('aria-label',T('拖動旋轉酒瓶，輕觸放大酒標','Drag to rotate. Tap to enlarge the label.'));
  $('word').innerHTML=active?'RED WINE':'WHISK<span>Y</span>';
@@ -134,7 +137,7 @@ $('whisky').onclick=()=>choose(0);$('wine').onclick=()=>choose(1);
 $('lang').onclick=()=>{english=!english;update()};
 $('brand').onclick=()=>go('hero');$('outline').onclick=()=>go('plan');
 function world(mode='regions'){returnToLesson=false;atlas(active,english,mode);go('atlas')}
-$('compare').onclick=$('backWorld').onclick=()=>world();
+$('compareOld').onclick=$('backWorld').onclick=()=>world();
 $('planAtlas').onclick=()=>world('quiz');
 addEventListener('resize',layout);addEventListener('scroll',place,{passive:true});
 document.fonts.ready.then(layout);
